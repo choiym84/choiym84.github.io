@@ -9,49 +9,88 @@ const getJSON = async path => {
   return r.json();
 };
 
-// Keep each case study linkable, and let Back return to its original scroll position.
-const cases = [...document.querySelectorAll('dialog')];
-function route() {
-  const target = cases.find(d => '#' + d.id === location.hash);
-  for (const d of cases) {
-    if (d.open && d !== target) {
-      d.querySelectorAll('video').forEach(v => v.pause());
-      d.close();
-    }
-  }
-  if (target && !target.open) {
-    target.showModal();
-    target.scrollTop = 0;
-  }
-  document.title = target ? target.querySelector('strong').textContent + ' | 최열음' : '최열음 | 백엔드 개발자';
+// The three menu entries and all project details are also direct links.
+const homeTitle = document.title;
+const menu = [...document.querySelectorAll('.selection a')];
+const screens = [...document.querySelectorAll('dialog')];
+let chosen = 0;
+function choose(index) {
+  chosen = (index + menu.length) % menu.length;
+  menu.forEach((a,i) => a.classList.toggle('chosen', i === chosen));
 }
-for (const d of cases) {
-  const dismiss = () => {
-    if (history.state?.caseStudy) history.back();
-    else {
-      history.replaceState(null, '', '#projects');
-      route();
-      $('#projects').scrollIntoView();
-    }
-  };
+menu.forEach((link,i) => {
+  link.addEventListener('pointermove', () => {
+    if (chosen !== i) choose(i);
+  });
+  link.addEventListener('focus', () => choose(i));
+});
+addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || $('dialog[open]')) return;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    choose(chosen + (['ArrowDown','ArrowRight'].includes(e.key) ? 1 : -1));
+    menu[chosen].focus({preventScroll:true});
+  } else if (e.key === 'Enter' && (document.activeElement === document.body || menu.includes(document.activeElement))) {
+    e.preventDefault();
+    if (!e.repeat) menu[chosen].click();
+  }
+});
+
+function route() {
+  const next = screens.find(d => '#' + d.id === location.hash);
+  const current = $('dialog[open]');
+  if (current === next) return;
+  if (current) {
+    current.querySelectorAll('video').forEach(v => v.pause());
+    current.close();
+  }
+  document.title = next ? next.querySelector('strong').textContent + ' | 최열음' : homeTitle;
+  if (!next) {
+    if (current) menu[chosen].focus({preventScroll:true});
+    return;
+  }
+  // Restore the exact row that opened a detail, including on browser Back.
+  const row = current && next.querySelector('a[href="#' + current.id + '"]');
+  const index = menu.findIndex(a => a.hash === location.hash);
+  choose(index === -1 ? 2 : index);
+  next.showModal();
+  if (row && !row.classList.contains('return')) row.focus();
+  else next.scrollTop = 0;
+  if (next.id === 'lab' && !traces) lab();
+  if (next.id === 'deploy') statusOfRelease();
+}
+
+function dismiss() {
+  if (history.state?.from != null) history.back();
+  else {
+    history.replaceState(null, '', location.pathname + location.search);
+    route();
+  }
+}
+for (const d of screens) {
   d.querySelector('.close').onclick = dismiss;
   d.oncancel = e => { e.preventDefault(); dismiss(); };
   d.onclick = e => {
+    if (e.target !== d) return;
     const rect = d.getBoundingClientRect();
-    if (e.target === d && (e.clientX < rect.left || e.clientX > rect.right ||
-        e.clientY < rect.top || e.clientY > rect.bottom)) dismiss();
+    if (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom) dismiss();
   };
   document.querySelectorAll('a[href="#' + d.id + '"]').forEach(a => {
     a.onclick = e => {
       if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button) return;
       e.preventDefault();
-      history.pushState({caseStudy:true}, '', a.hash);
+      if (a.classList.contains('return')) {
+        if (history.state?.from === a.hash) return history.back();
+        history.replaceState(history.state, '', a.hash);
+      } else {
+        history.pushState({from:location.hash}, '', a.hash);
+      }
       route();
     };
   });
 }
 addEventListener('hashchange',route);
-route();
 
 const casesText = {
   retry: ['같은 번호로 2주씩 두 번', '두 요청의 번호와 수량이 같습니다. 먼저 체결한 결과를 다시 돌려주고 돈은 한 번만 뺐습니다.'],
@@ -104,7 +143,9 @@ controls.forEach(b => b.onclick = () => display(b.dataset.case,true));
 $('#replay').onclick = () => display(selected,true);
 async function lab() {
   try {
-    traces = await getJSON('traces.json');
+    const data = await getJSON('traces.json');
+    if (traces) return;
+    traces = data;
     $('#replay').disabled = false;
     display(selected,false);
     const {requests,orders,fills} = traces.summary;
@@ -121,7 +162,6 @@ async function lab() {
     $('#reason').textContent = '거래 기록을 불러오지 못했습니다. 새로고침하거나 아래에서 원장을 내려받아 주세요.';
   }
 }
-lab();
 async function statusOfRelease() {
   const status = $('#runState');
   try {
@@ -155,4 +195,4 @@ async function statusOfRelease() {
     status.textContent = 'GitHub 상태를 가져오지 못했습니다. 실행 기록에서 확인해 주세요.';
   }
 }
-statusOfRelease();
+route();
