@@ -14,13 +14,28 @@
   <link rel="icon" href="assets/mark.svg?v=@@revision@@">
   <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=@@revision@@">
+  <script src="football.js?v=@@revision@@" defer></script>
+  <script src="play.js?v=@@revision@@" defer></script>
   <script src="app.js?v=@@revision@@" defer></script>
 </head>
 <body id="top">
 <main id="main">
-  <div class="pitch" aria-hidden="true"></div>
+  <div class="pitch">
+    <canvas id="field" aria-label="미니 축구장" aria-describedby="directions"></canvas>
+  </div>
+  <div class="match" hidden>
+    <output id="score" aria-live="polite" aria-label="득점">0골</output>
+    <button id="restart" type="button" title="처음 위치로 (R)" aria-label="공과 선수를 처음 위치로">↺</button>
+  </div>
+  <div class="goal" hidden aria-hidden="true">GOAL!</div>
   <div class="start">
-    <h1 class="window">안녕하세요!<br>백엔드 개발자 <em>최열음</em>입니다.</h1>
+    <div class="greeting window">
+      <h1>안녕하세요!<br>백엔드 개발자 <em>최열음</em>입니다.</h1>
+      <p id="directions" hidden>
+        <span class="keys">방향키 이동 &nbsp;·&nbsp; Space 슛</span>
+        <span class="touch">드래그로 이동 &nbsp;·&nbsp; 탭으로 슛</span>
+      </p>
+    </div>
     <nav class="selection window" aria-label="포트폴리오">
       <a href="#about" aria-haspopup="dialog" class="chosen">소개</a>
       <a href="#career" aria-haspopup="dialog">이력</a>
@@ -36,9 +51,12 @@
       <div class="player-picture" aria-hidden="true"></div>
       <div><h2>최열음</h2><p>백엔드 개발자</p></div>
     </div>
-    <p>5년 동안 축구 선수를 꿈꾸며 운동했습니다. 지금은 팀원들과 함께 코드를 짜고 서비스를 만듭니다.</p>
-    <p>요즘은 모의투자 서비스를 개발하고 있습니다. 매수 버튼을 눌렀는데 화면이 멈추면, 한 번 더 눌러도 될까요? 저도 그게 궁금해서 같은 주문을 두 번 보내고 잔고가 몇 번 줄어드는지 확인해 봤습니다.</p>
-    <div class="links"><a href="#lab">주문 실험 보기</a><a href="https://github.com/choiym84">GitHub 프로필</a></div>
+    <p>축구 선수를 꿈꾸며 5년을 운동장에서 보냈습니다. 대학에서는 무인이동체공학을 전공하며 컴퓨터 비전을 공부했고, 지금은 백엔드를 개발합니다.</p>
+    <h3>나중에 다시 보려면 뭘 남겨야 할까?</h3>
+    <p>데이터를 저장할 때는 나중에 누가 뭘 궁금해할지부터 생각합니다. <a href="#bangbangbwa">방방봐</a>에서는 통화가 끝나도 얼룩이 어디 있었는지 찾을 수 있게 사진과 좌표를 함께 남겼습니다. <a href="#lab">모의투자 실험</a>에서는 같은 주문을 두 번 보냈을 때 실제로 몇 번 체결됐는지 알 수 있도록 요청과 체결을 따로 기록했습니다.</p>
+    <h3>조건이 바뀌어도 결과가 같을까?</h3>
+    <p>무엇을 바꾸면 결과가 달라지는지 직접 실험해 보는 걸 좋아합니다. <a href="#watchclone">Watch Clone</a>에서는 시계를 풀었다 다시 차도 전에 쓰던 보정값이 통하는지 실험했습니다. <a href="#hwabun">화분</a>에서는 대기열을 두자 첫 시도에 처리한 요청이 늘었는데, 같은 실험을 한 번 더 돌리자 오히려 줄었습니다.</p>
+    <div class="links"><a href="#projects">프로젝트 보기</a><a href="https://github.com/choiym84">GitHub 프로필</a></div>
   </article>
 </dialog>
 <dialog id="career" aria-labelledby="career-title">

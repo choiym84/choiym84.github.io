@@ -24,7 +24,7 @@ h2,h3,h4 { line-height:1.4; letter-spacing:-.045em }
 body { background:#80dd8a }
 noscript { position:absolute; inset:0 0 auto; padding:14px; background:white; text-align:center }
 
-/* The centre spot and the player stay together even on a portrait screen. */
+/* Show the original still until the interactive pitch is ready. */
 #main {
   position:relative;
   height:100vh;
@@ -81,9 +81,8 @@ noscript { position:absolute; inset:0 0 auto; padding:14px; background:white; te
     var(--in) var(--edge),100% var(--edge),100% var(--in),var(--in) var(--in),
     var(--in) 100%,var(--edge) 100%,var(--edge) var(--in),0 var(--in));
 }
-h1 {
-  font:inherit;
-  line-height:1.85;
+h1 { font:inherit; line-height:1.65 }
+.greeting {
   align-content:center;
   padding:.55em 1.3em;
 }
@@ -124,7 +123,7 @@ h1 em { color:#ba3429; font-style:normal }
     font-size:clamp(17px,min(5.4vw,2.7vh),30px);
     bottom:max(7%,env(safe-area-inset-bottom));
   }
-  h1 { padding:.8em 1.2em }
+  .greeting { padding:.78em 1.12em }
   .selection { display:flex; justify-content:space-evenly; padding:.48em .25em }
   .selection a { min-height:max(2.2em,44px); padding-inline:1.05em .35em }
   .selection .chosen::before { left:.16em }
@@ -133,7 +132,7 @@ h1 em { color:#ba3429; font-style:normal }
   .start { bottom:3%; font-size:clamp(14px,3.7vh,20px); --edge:3px }
   .selection { padding:.4em }
   .selection a { min-height:max(1.85em,8.4vh) }
-  h1 { padding:.55em .9em }
+  .greeting { padding:.55em .9em }
   .pitch { background-position:center -5vh }
 }
 @media (min-aspect-ratio:23/10) {
@@ -155,7 +154,54 @@ dialog {
   box-shadow:0 6px 0 #182d3699;
 }
 dialog::backdrop { background:#102e36a3 }
-#about { width:min(560px,94%) }
+.pitch.ready { background:none }
+.pitch.ready::after { display:none }
+#field { display:block; width:100%; height:100%; touch-action:none; user-select:none; cursor:crosshair }
+#directions { margin-top:.45em; font:700 clamp(12px,.6em,18px)/1.5 var(--pixel); color:#506764 }
+.touch { display:none }
+@media (pointer:coarse) {
+  .touch { display:inline }
+  .keys { display:none }
+}
+.match:not([hidden]) {
+  position:absolute;
+  top:max(12px,env(safe-area-inset-top));
+  left:max(14px,env(safe-area-inset-left));
+  display:flex;
+  align-items:center;
+  background:var(--paper);
+  font:700 clamp(14px,2.4vh,20px)/1 var(--pixel);
+  border:3px solid var(--ink);
+  box-shadow:0 3px #154c4866;
+}
+#score { padding:0 .7em; margin-right:2px }
+#restart { width:42px; min-height:40px; font:700 24px/1 sans-serif; border-left:2px solid var(--ink) }
+#restart:hover { background:#ffedb6 }
+.goal {
+  position:absolute;
+  pointer-events:none;
+  top:33%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:#ffe069;
+  font:700 clamp(38px,min(13vw,10vh),104px)/1.2 var(--pixel);
+  -webkit-text-stroke:.11em var(--ink);
+  paint-order:stroke fill;
+  text-shadow:0 .09em var(--ink);
+}
+@media (max-height:480px) {
+  .match:not([hidden]) { top:5px; left:5px; border-width:2px }
+  #restart { min-height:30px; width:34px }
+  #directions { margin-top:0; font-size:11px }
+}
+#about { width:min(640px,94%) }
+#about h3 { font:700 18px/1.55 var(--pixel); letter-spacing:0; margin:24px 0 8px }
+#about article { font-size:16px; line-height:1.78 }
+#about .links { margin-top:22px }
+@media(max-width:560px) {
+  #about h3 { font-size:16px }
+}
+
 #career,#projects { width:min(650px,94%) }
 #lab,#deploy { width:min(980px,94%) }
 .dialogbar {

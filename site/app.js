@@ -26,11 +26,7 @@ menu.forEach((link,i) => {
 });
 addEventListener('keydown', e => {
   if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || $('dialog[open]')) return;
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
-    e.preventDefault();
-    choose(chosen + (['ArrowDown','ArrowRight'].includes(e.key) ? 1 : -1));
-    menu[chosen].focus({preventScroll:true});
-  } else if (e.key === 'Enter' && (document.activeElement === document.body || menu.includes(document.activeElement))) {
+  if (e.key === 'Enter' && document.activeElement === document.body) {
     e.preventDefault();
     if (!e.repeat) menu[chosen].click();
   }

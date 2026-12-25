@@ -53,7 +53,7 @@ def smoke():
         raise ValueError("Wrong HTML revision")
     doc = Document()
     doc.feed(html)
-    if not {"about","career","lab","projects","deploy","hwabun","watchclone","bangbangbwa"} <= doc.ids:
+    if not {"field","directions","score","restart","about","career","lab","projects","deploy","hwabun","watchclone","bangbangbwa"} <= doc.ids:
         raise ValueError("Missing section")
     if doc.targets-doc.ids:
         raise ValueError(f"Unknown targets {doc.targets-doc.ids}")
